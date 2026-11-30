@@ -1,6 +1,23 @@
-import { KNOWN_SUBSCRIPTION_OPTIONS } from './wixClient';
+import { KNOWN_SUBSCRIPTION_OPTIONS } from './wixClient.js';
 
 export const HIDDEN_SHOP_COLLECTION_ID = 'a0789006-8b3b-44bb-8997-c1adb0d7cb03';
+export const RITUALES_COLLECTION_ID = '25df3fbd-3104-4b99-9d76-d8235f4fb49b';
+export const OBJETOS_RITUALES_COLLECTION_ID = '51e735c4-98b8-47f0-a215-e433c71d60f5';
+export const TE_RITUALES_COLLECTION_ID = '8f7de5a9-27a4-4e54-83e4-ae41629db3e5';
+export const ESENCIAS_COLLECTION_ID = 'd4005bb6-bc58-4bfd-9941-72878f865bea';
+
+function createDefaultCollectionSets(hiddenOverride) {
+  return {
+    hiddenIds:
+      hiddenOverride instanceof Set
+        ? hiddenOverride
+        : new Set([HIDDEN_SHOP_COLLECTION_ID]),
+    ritualesIds: new Set([RITUALES_COLLECTION_ID]),
+    objetosIds: new Set([OBJETOS_RITUALES_COLLECTION_ID]),
+    teIds: new Set([TE_RITUALES_COLLECTION_ID]),
+    esenciasIds: new Set([ESENCIAS_COLLECTION_ID]),
+  };
+}
 export const VELA_DE_ARENA_SKU = 'S-VG-0001';
 export const VELA_DE_ARENA_WIX_ID = '8f2638e1-9d93-43a0-ba82-f46b6d1dd212';
 export const VELA_DE_ARENA_CANONICAL_SLUG = 'vela-de-arena-sutra';
@@ -151,10 +168,17 @@ export function formatDescriptionHtml(rawHtml, plainText) {
 /**
  * Normalizes a Wix Stores product into the shape expected by Sutra components.
  */
-export function normalizeProduct(
-  wixProduct,
-  hiddenCollectionIds = new Set([HIDDEN_SHOP_COLLECTION_ID])
-) {
+export function normalizeProduct(wixProduct, collectionMeta) {
+  const {
+    hiddenIds,
+    ritualesIds,
+    objetosIds,
+    teIds,
+    esenciasIds,
+  } =
+    collectionMeta && !(collectionMeta instanceof Set) && collectionMeta.hiddenIds
+      ? collectionMeta
+      : createDefaultCollectionSets(collectionMeta);
   const {
     _id,
     slug,
@@ -228,7 +252,13 @@ export function normalizeProduct(
   const cleanStr = (s) => (s || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const normName = cleanStr(name);
   const normDesc = cleanStr(cleanDescription);
-  let category = 'velas';
+  const colList = Array.isArray(collectionIds) ? collectionIds : [];
+  const inRitualesCollection = colList.some((cid) => ritualesIds.has(cid));
+  const inObjetosCollection = colList.some((cid) => objetosIds.has(cid));
+  const inTeCollection = colList.some((cid) => teIds.has(cid));
+  const inEsenciasCollection = colList.some((cid) => esenciasIds.has(cid));
+
+  let category;
   let subcategory = null;
 
   // 1. Mystery Box / Subscriptions (checked first so it isn't overridden by 'velas' in subtitle)
@@ -244,7 +274,7 @@ export function normalizeProduct(
     normName.includes('chawan')
   );
 
-  // 3. Explicit Accessories checks (Jardín Zen, Cartas de rituales, Vasijas)
+  // 3. Explicit Accessories checks (Jardín Zen, Cartas de rituales, Vasijas, Encendedor)
   const isZenExplicit = !isMysteryExplicit && !isTeExplicit && (normName.includes('zen') || normName.includes('jardin'));
   const isCartasExplicit = !isMysteryExplicit && !isTeExplicit && (normName.includes('carta') || normName.includes('baraja') || normDesc.includes('cartas de ritual'));
   const isVasijaExplicit = !isMysteryExplicit && !isTeExplicit && (normName.includes('vasija') || normName.includes('ceramica') || normDesc.includes('vasija wabi'));
@@ -266,18 +296,22 @@ export function normalizeProduct(
 
   if (isMysteryExplicit) {
     category = 'suscripciones';
-  } else if (isTeExplicit) {
+  } else if (inTeCollection || isTeExplicit) {
     category = 'te';
-  } else if (isZenExplicit) {
+  } else if (
+    inObjetosCollection ||
+    normName.includes('encendedor') ||
+    isZenExplicit ||
+    isCartasExplicit ||
+    isVasijaExplicit
+  ) {
     category = 'accesorios';
-    subcategory = 'jardin-zen';
-  } else if (isCartasExplicit) {
-    category = 'accesorios';
-    subcategory = 'cartas-rituales';
-  } else if (isVasijaExplicit) {
-    category = 'accesorios';
-    subcategory = 'vasijas';
-  } else if (isVelaExplicit) {
+    if (isZenExplicit) subcategory = 'jardin-zen';
+    else if (isCartasExplicit) subcategory = 'cartas-rituales';
+    else if (isVasijaExplicit) subcategory = 'vasijas';
+  } else if (inEsenciasCollection) {
+    category = 'aromas';
+  } else if (inRitualesCollection || isVelaExplicit) {
     category = 'velas';
   } else if (hasAromaKw || normDesc.includes('esencia pura') || normDesc.includes('bruma bot')) {
     category = 'aromas';
@@ -373,9 +407,7 @@ export function normalizeProduct(
     isVelaDeArenaHero && (!slug || slug.startsWith('copia-de-'))
       ? VELA_DE_ARENA_CANONICAL_SLUG
       : wixSlug;
-  const hideFromShop =
-    Array.isArray(collectionIds) &&
-    collectionIds.some((cid) => hiddenCollectionIds.has(cid));
+  const hideFromShop = colList.some((cid) => hiddenIds.has(cid));
 
   return {
     id: _id,
@@ -384,6 +416,7 @@ export function normalizeProduct(
     wixSlug,
     sku,
     hideFromShop,
+    inRitualesCollection,
     name: name || 'Producto SUTRA',
     emotionalName: ribbon || (subcategory === 'jardin-zen' ? 'Meditación & Enfoque' : 'Ritual Sutra'),
     price: `$${priceNum.toLocaleString()} MXN`,
@@ -420,24 +453,43 @@ export async function fetchAllProducts(wixClient) {
         : Promise.resolve(null),
     ]);
 
-    const hiddenCollectionIds = new Set([HIDDEN_SHOP_COLLECTION_ID]);
+    const collectionSets = createDefaultCollectionSets();
+    const normalizeColKey = (val = '') =>
+      String(val)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
     (collectionsRes?.items || []).forEach((col) => {
-      const normName = String(col?.name || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
-      const normSlug = String(col?.slug || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
+      if (!col?._id) return;
+      const normName = normalizeColKey(col.name);
+      const normSlug = normalizeColKey(col.slug);
       if (normName === 'no mostrar en tienda' || normSlug === 'no-mostrar-en-tienda') {
-        if (col._id) hiddenCollectionIds.add(col._id);
+        collectionSets.hiddenIds.add(col._id);
+      } else if (normName === 'rituales' || normSlug === 'rituales') {
+        collectionSets.ritualesIds.add(col._id);
+      } else if (
+        normName === 'objetos rituales' ||
+        normSlug === 'objetos-rituales' ||
+        normSlug === 'kits'
+      ) {
+        collectionSets.objetosIds.add(col._id);
+      } else if (
+        normName === 'te rituales' ||
+        normSlug === 'tea-rituales' ||
+        normSlug === 'te-rituales'
+      ) {
+        collectionSets.teIds.add(col._id);
+      } else if (
+        normName === 'esencias aromaticas' ||
+        normSlug === 'esencias-aromaticas'
+      ) {
+        collectionSets.esenciasIds.add(col._id);
       }
     });
 
-    return (result.items || []).map((item) => normalizeProduct(item, hiddenCollectionIds));
+    return (result.items || []).map((item) => normalizeProduct(item, collectionSets));
   } catch (error) {
     console.error('[Wix] Failed to fetch products:', error);
     const msg = error?.message

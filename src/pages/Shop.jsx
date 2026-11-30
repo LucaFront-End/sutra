@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { storeCategories, allProducts } from '../data/shopData';
 import { useWixProducts } from '../hooks/useWixProducts';
@@ -6,38 +6,33 @@ import SEO from '../components/SEO';
 import { getCategorySEO, SEO_DATA } from '../data/seoConfig';
 import './Shop.css';
 
+function resolveFilterId(cat) {
+  return cat === 'rituales' ? 'velas' : (cat || 'all');
+}
+
 export default function Shop({ onNavigate, initialCategory = 'all', initialSubcategory = null, onAddToCart }) {
   const { category: routeCat, subcategory: routeSub } = useParams();
   const navigate = useNavigate();
 
-  const [filter, setFilter] = useState(routeCat || initialCategory || 'all');
-  const [subFilter, setSubFilter] = useState(routeSub || initialSubcategory || null);
+  const filter = resolveFilterId(routeCat || initialCategory);
+  const subFilter = routeCat ? (routeSub || null) : (routeSub || initialSubcategory || null);
   const { products: wixProducts, loading: wixLoading } = useWixProducts();
 
-  // Sync state if route parameters change
+  // Scroll to top when category parameters change
   useEffect(() => {
-    if (routeCat) {
-      setFilter(routeCat);
-      setSubFilter(routeSub || null);
-    } else if (initialCategory) {
-      setFilter(initialCategory);
-      setSubFilter(initialSubcategory);
-    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [routeCat, routeSub, initialCategory, initialSubcategory]);
+  }, [filter, subFilter]);
 
   const handleCategoryChange = (catId) => {
-    setFilter(catId);
-    setSubFilter(null);
-    if (catId === 'all') {
+    const resolved = resolveFilterId(catId);
+    if (resolved === 'all') {
       navigate('/tienda');
     } else {
-      navigate(`/tienda/${catId}`);
+      navigate(`/tienda/${resolved}`);
     }
   };
 
   const handleSubcategoryChange = (subId) => {
-    setSubFilter(subId);
     if (!subId) {
       navigate('/tienda/accesorios');
     } else {
@@ -56,31 +51,32 @@ export default function Shop({ onNavigate, initialCategory = 'all', initialSubca
   };
 
   // Dynamic catalog from Wix Stores: use authentic live products exclusively when connected, excluding hidden shop items
-  const rawCatalog = (wixProducts && wixProducts.length > 0)
-    ? wixProducts
-    : allProducts;
+  const isLiveWixCatalog = Boolean(wixProducts && wixProducts.length > 0);
+  const rawCatalog = isLiveWixCatalog ? wixProducts : allProducts;
   const catalog = rawCatalog.filter((p) => !p.hideFromShop);
 
-  // Filter products logic
-  const filteredProducts = catalog.filter((product) => {
-    if (filter === 'all') return true;
-    if (filter === 'accesorios') {
-      if (!subFilter) return product.category === 'accesorios';
-      return product.category === 'accesorios' && product.subcategory === subFilter;
+  const matchesShopCategory = (product, catId, subId = null) => {
+    const resolved = resolveFilterId(catId);
+    if (resolved === 'all') return true;
+    if (resolved === 'velas') {
+      return isLiveWixCatalog ? Boolean(product.inRitualesCollection) : product.category === 'velas';
     }
-    if (filter === 'te' || filter === 'tes') {
+    if (resolved === 'accesorios') {
+      if (!subId) return product.category === 'accesorios';
+      return product.category === 'accesorios' && product.subcategory === subId;
+    }
+    if (resolved === 'te' || resolved === 'tes') {
       return product.category === 'te' || product.category === 'tes';
     }
-    return product.category === filter;
-  });
+    return product.category === resolved;
+  };
+
+  // Filter products logic
+  const filteredProducts = catalog.filter((product) => matchesShopCategory(product, filter, subFilter));
 
   const getCategoryCount = (catId) => {
     if (!catalog || catalog.length === 0) return 0;
-    if (catId === 'all') return catalog.length;
-    if (catId === 'te' || catId === 'tes') {
-      return catalog.filter((p) => p.category === 'te' || p.category === 'tes').length;
-    }
-    return catalog.filter((p) => p.category === catId).length;
+    return catalog.filter((product) => matchesShopCategory(product, catId)).length;
   };
 
   const getCategoryTitle = () => {
