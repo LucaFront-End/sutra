@@ -168,7 +168,7 @@ export function formatDescriptionHtml(rawHtml, plainText) {
 /**
  * Normalizes a Wix Stores product into the shape expected by Sutra components.
  */
-export function normalizeProduct(wixProduct, collectionMeta) {
+export function normalizeProduct(wixProduct, collectionMeta, v3Product = null) {
   const {
     hiddenIds,
     ritualesIds,
@@ -323,64 +323,81 @@ export function normalizeProduct(wixProduct, collectionMeta) {
   const isVelaDeArenaHero =
     sku.toUpperCase() === VELA_DE_ARENA_SKU || _id === VELA_DE_ARENA_WIX_ID;
 
-  // Extract dynamic options from Wix productOptions
+  // Extract dynamic options from Wix productOptions (variant options) + Catalog V3 modifiers
   const options = [];
   if (Array.isArray(productOptions) && productOptions.length > 0) {
     productOptions.forEach((pOpt) => {
       const optName = pOpt.name || 'Opción';
       const isColor = pOpt.optionType === 'COLOR' || optName.toLowerCase().includes('color');
-      const isAromaOpt = /aroma|esencia/i.test(optName);
+      const isAromaExtraOpt = /aroma\s*2|aroma\s*extra|extra\s*aroma|segund.*aroma/i.test(optName);
+      const isAromaOpt = !isAromaExtraOpt && /aroma|esencia/i.test(optName);
       const isVasijaOpt = /vasija|contenedor/i.test(optName);
-      const isSelect = !isColor && ((pOpt.choices && pOpt.choices.length > 4) || isAromaOpt);
+      const isSelect = !isColor && ((pOpt.choices && pOpt.choices.length > 4) || isAromaOpt || isAromaExtraOpt);
       const optType = isColor ? 'color' : (isSelect ? 'select' : 'pills');
-      const optKind = isColor ? 'color' : (isAromaOpt ? 'aroma' : (isVasijaOpt ? 'vasija' : 'other'));
+      const optKind = isColor ? 'color' : (isAromaExtraOpt ? 'aroma_extra' : (isAromaOpt ? 'aroma' : (isVasijaOpt ? 'vasija' : 'other')));
+      const v3Opt = v3Product?.options?.find(
+        (o) => o.name === pOpt.name || o.key === pOpt.name
+      );
 
       let choices = (pOpt.choices || []).map((ch, idx) => {
-        const rawDirectImg = ch.media?.mainMedia?.image?.url
-          || ch.media?.items?.[0]?.image?.url
-          || ch.media?.mainMedia?.thumbnail?.url;
+        const val = ch.value || ch.description;
+        const v3Ch = v3Opt?.choicesSettings?.choices?.find(
+          (c) => c.key === val || c.name === val
+        );
+        const rawDirectImg =
+          v3Ch?.linkedMedia?.[0]?.image ||
+          v3Ch?.linkedMedia?.[0]?.thumbnail ||
+          ch.media?.mainMedia?.image?.url ||
+          ch.media?.items?.[0]?.image?.url ||
+          ch.media?.mainMedia?.thumbnail?.url;
         let chImg = rawDirectImg ? parseWixMediaUrl(rawDirectImg) : undefined;
-        // If choice has no direct media, look in wixVariants for an image corresponding to this choice
-        if (!chImg && Array.isArray(wixVariants)) {
-          const val = ch.value || ch.description;
-          const matchingVar = wixVariants.find((v) => {
-            return v.choices && (v.choices[pOpt.name] === val || Object.values(v.choices).includes(val));
-          });
-          const rawVarImg = matchingVar?.variant?.media?.mainMedia?.image?.url
-            || matchingVar?.variant?.media?.items?.[0]?.image?.url
-            || matchingVar?.media?.mainMedia?.image?.url
-            || matchingVar?.media?.items?.[0]?.image?.url
-            || matchingVar?.image?.url;
-          if (rawVarImg) chImg = parseWixMediaUrl(rawVarImg);
+
+        const matchingVar = Array.isArray(wixVariants)
+          ? wixVariants.find((v) => {
+              return v.choices && (v.choices[pOpt.name] === val || Object.values(v.choices).includes(val));
+            })
+          : null;
+
+        // If choice has no explicit linked media, look in wixVariants for a non-placeholder variant image
+        if (!chImg && matchingVar) {
+          const rawVarImg =
+            matchingVar.variant?.media?.mainMedia?.image?.url ||
+            matchingVar.variant?.media?.items?.[0]?.image?.url ||
+            matchingVar.media?.mainMedia?.image?.url ||
+            matchingVar.media?.items?.[0]?.image?.url ||
+            matchingVar.image?.url;
+          const parsedVarImg = rawVarImg ? parseWixMediaUrl(rawVarImg) : '';
+          if (parsedVarImg && parsedVarImg !== mainImage) {
+            chImg = parsedVarImg;
+          }
         }
+
+        let priceDelta;
+        if (productOptions.length === 1 && matchingVar) {
+          const varPrice =
+            matchingVar.variant?.priceData?.discountedPrice ??
+            matchingVar.variant?.priceData?.price;
+          if (varPrice !== undefined && Number.isFinite(Number(varPrice))) {
+            priceDelta = Number(varPrice) - priceNum;
+          }
+        }
+
         return {
           label: ch.description || ch.value || `Opción ${idx + 1}`,
           value: ch.value || ch.description || `opt-${idx}`,
           hex: isColor ? resolveChoiceColorHex(ch.value || ch.description) : undefined,
+          priceDelta,
           isDefault: idx === 0,
           img: chImg,
         };
       });
 
-      const isSinAromaChoice = (c) =>
-        /^sin\s*aroma$/i.test(String(c?.value || '').trim()) ||
-        /^sin\s*aroma$/i.test(String(c?.label || '').trim());
       const isSinVasijaChoice = (c) =>
         /^sin\s*vasija$/i.test(String(c?.value || '').trim()) ||
         /^sin\s*vasija$/i.test(String(c?.label || '').trim());
 
-      if (isVelaDeArenaHero && isAromaOpt && !choices.some(isSinAromaChoice)) {
-        choices.push({ label: 'Sin Aroma', value: 'Sin Aroma', isDefault: true });
-      }
       if (isVelaDeArenaHero && isVasijaOpt && !choices.some(isSinVasijaChoice)) {
-        choices.unshift({ label: 'Sin Vasija', value: 'Sin Vasija', isDefault: true });
-      }
-
-      if (isAromaOpt) {
-        const sinAromaIdx = choices.findIndex(isSinAromaChoice);
-        if (sinAromaIdx !== -1) {
-          choices = choices.map((c, idx) => ({ ...c, isDefault: idx === sinAromaIdx }));
-        }
+        choices.unshift({ label: 'Sin Vasija', value: 'Sin Vasija', priceDelta: 0, isDefault: true });
       }
 
       if (isVasijaOpt) {
@@ -394,6 +411,8 @@ export function normalizeProduct(wixProduct, collectionMeta) {
         options.push({
           id: pOpt.id || pOpt.name?.toLowerCase().replace(/\s+/g, '-') || `opt-${options.length}`,
           label: optName,
+          wixKey: pOpt.name,
+          isModifier: false,
           type: optType,
           optKind,
           choices,
@@ -401,6 +420,63 @@ export function normalizeProduct(wixProduct, collectionMeta) {
       }
     });
   }
+
+  // Merge Catalog V3 Modifiers (e.g. Color:, Aroma 1:, Aroma 2: on Vela de Arena Sutra & Kits)
+  if (v3Product && Array.isArray(v3Product.modifiers) && v3Product.modifiers.length > 0) {
+    const normOptKey = (s = '') => String(s).toLowerCase().replace(/[:\s]+/g, '');
+    const seenKeys = new Set(options.map((o) => normOptKey(o.wixKey || o.label)));
+
+    v3Product.modifiers.forEach((mod) => {
+      const modName = mod.name || mod.key || 'Opción';
+      const wixKey = mod.key || mod.name || modName;
+      if (seenKeys.has(normOptKey(wixKey))) return;
+      seenKeys.add(normOptKey(wixKey));
+
+      let optKind = 'other';
+      if (/color/i.test(modName)) optKind = 'color';
+      else if (/aroma\s*2|aroma\s*extra|extra\s*aroma|segund.*aroma/i.test(modName)) optKind = 'aroma_extra';
+      else if (/aroma|esencia/i.test(modName)) optKind = 'aroma';
+      else if (/vasija|contenedor/i.test(modName)) optKind = 'vasija';
+
+      const rawChoices = mod.choicesSettings?.choices || [];
+      const optType =
+        optKind === 'color'
+          ? 'color'
+          : optKind === 'aroma' || optKind === 'aroma_extra' || rawChoices.length > 4
+            ? 'select'
+            : 'pills';
+
+      const choices = rawChoices.map((ch, idx) => {
+        const val = ch.key || ch.name || `mod-opt-${idx}`;
+        const label = ch.name || ch.key || `Opción ${idx + 1}`;
+        const rawLinked = ch.linkedMedia?.[0]?.image || ch.linkedMedia?.[0]?.thumbnail;
+        const chImg = rawLinked ? parseWixMediaUrl(rawLinked) : undefined;
+        return {
+          label,
+          value: val,
+          hex: optKind === 'color' ? resolveChoiceColorHex(val) : undefined,
+          isDefault: idx === 0,
+          img: chImg,
+        };
+      });
+
+      if (choices.length > 0) {
+        options.push({
+          id: mod._id || wixKey.toLowerCase().replace(/[^a-z0-9]+/g, '-') || `mod-${options.length}`,
+          label: modName,
+          wixKey,
+          isModifier: true,
+          mandatory: Boolean(mod.mandatory),
+          type: optType,
+          optKind,
+          choices,
+        });
+      }
+    });
+  }
+
+  const STEP_ORDER = { color: 0, aroma: 1, vasija: 2, aroma_extra: 3, other: 4 };
+  options.sort((a, b) => (STEP_ORDER[a.optKind] ?? 4) - (STEP_ORDER[b.optKind] ?? 4));
 
   const wixSlug = slug || _id;
   const canonicalSlug =
@@ -446,10 +522,17 @@ export function normalizeProduct(wixProduct, collectionMeta) {
  */
 export async function fetchAllProducts(wixClient) {
   try {
-    const [result, collectionsRes] = await Promise.all([
+    const [result, collectionsRes, v3Res] = await Promise.all([
       wixClient.products.queryProducts().limit(100).find(),
       wixClient.collections?.queryCollections
         ? wixClient.collections.queryCollections().limit(100).find().catch(() => null)
+        : Promise.resolve(null),
+      wixClient.productsV3?.queryProducts
+        ? wixClient.productsV3
+            .queryProducts({ fields: ['VARIANT_OPTION_CHOICE_NAMES', 'MEDIA_ITEMS_INFO'] })
+            .limit(100)
+            .find()
+            .catch(() => null)
         : Promise.resolve(null),
     ]);
 
@@ -489,7 +572,10 @@ export async function fetchAllProducts(wixClient) {
       }
     });
 
-    return (result.items || []).map((item) => normalizeProduct(item, collectionSets));
+    const v3ById = new Map((v3Res?.items || []).map((p) => [p._id, p]));
+    return (result.items || []).map((item) =>
+      normalizeProduct(item, collectionSets, v3ById.get(item._id) || null)
+    );
   } catch (error) {
     console.error('[Wix] Failed to fetch products:', error);
     const msg = error?.message
@@ -510,7 +596,16 @@ export async function fetchProductBySlug(wixClient, slug) {
       .find();
 
     if (result.items && result.items.length > 0) {
-      return normalizeProduct(result.items[0]);
+      const item = result.items[0];
+      let v3Item = null;
+      if (wixClient.productsV3?.getProduct && item._id) {
+        v3Item = await wixClient.productsV3
+          .getProduct(item._id, {
+            fields: ['VARIANT_OPTION_CHOICE_NAMES', 'MEDIA_ITEMS_INFO'],
+          })
+          .catch(() => null);
+      }
+      return normalizeProduct(item, undefined, v3Item);
     }
     return null;
   } catch (error) {

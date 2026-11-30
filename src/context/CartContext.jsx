@@ -87,7 +87,14 @@ export const CartProvider = ({ children }) => {
         } else if (product.wixOptions && typeof product.wixOptions === 'object' && Object.keys(product.wixOptions).length > 0) {
           optionsPayload.options = product.wixOptions;
         } else if (selectedVariant && typeof selectedVariant === 'string' && !selectedVariant.includes('|') && !selectedVariant.includes('(')) {
-          optionsPayload.options = { 'Color:': selectedVariant };
+          optionsPayload.customTextFields = { 'Color:': selectedVariant };
+        }
+
+        if (product.wixModifiers && typeof product.wixModifiers === 'object' && Object.keys(product.wixModifiers).length > 0) {
+          optionsPayload.customTextFields = {
+            ...(optionsPayload.customTextFields || {}),
+            ...product.wixModifiers,
+          };
         }
 
         if (subOptionId) {
@@ -229,10 +236,23 @@ export const CartProvider = ({ children }) => {
             if (subOptionId) {
               optionsPayload.subscriptionOptionId = subOptionId;
             }
-            if (localItem.wixOptions && typeof localItem.wixOptions === 'object' && Object.keys(localItem.wixOptions).length > 0) {
+            if (localItem.wixVariants?.length > 0 && localItem.wixOptions && Object.keys(localItem.wixOptions).length > 0) {
+              const matchedVar = localItem.wixVariants.find((v) => {
+                if (!v.choices || !v._id || v._id === '00000000-0000-0000-0000-000000000000') return false;
+                return Object.entries(localItem.wixOptions).every(([k, val]) => v.choices[k] === val);
+              });
+              if (matchedVar) optionsPayload.variantId = matchedVar._id;
+              else optionsPayload.options = localItem.wixOptions;
+            } else if (localItem.wixOptions && typeof localItem.wixOptions === 'object' && Object.keys(localItem.wixOptions).length > 0) {
               optionsPayload.options = localItem.wixOptions;
             } else if (localItem.selectedVariant && typeof localItem.selectedVariant === 'string' && !localItem.selectedVariant.includes('|') && !localItem.selectedVariant.includes('(')) {
-              optionsPayload.options = { 'Color:': localItem.selectedVariant };
+              optionsPayload.customTextFields = { 'Color:': localItem.selectedVariant };
+            }
+            if (localItem.wixModifiers && typeof localItem.wixModifiers === 'object' && Object.keys(localItem.wixModifiers).length > 0) {
+              optionsPayload.customTextFields = {
+                ...(optionsPayload.customTextFields || {}),
+                ...localItem.wixModifiers,
+              };
             }
             if (Object.keys(optionsPayload).length > 0) {
               catalogReference.options = optionsPayload;

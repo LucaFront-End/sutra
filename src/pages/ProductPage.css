@@ -1155,10 +1155,29 @@
 .lumii-step-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.55rem;
   font-size: 0.9rem;
   font-weight: 600;
   color: #2C1E14;
+}
+
+.lumii-step-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.14rem 0.48rem;
+  border-radius: 9999px;
+  background: #FAF7F2;
+  border: 1px solid #E2D9CC;
+  color: #7A6B63;
+}
+
+.lumii-step-tag--bonus {
+  background: rgba(212, 167, 106, 0.14);
+  border-color: rgba(212, 167, 106, 0.45);
+  color: #8C6834;
 }
 
 .lumii-step-num {
@@ -1452,6 +1471,27 @@
   background: #FAF7F2;
   border: 1px solid #E2D9CC;
   color: #2C1E14;
+}
+
+.lumii-summary-chip--accent {
+  background: rgba(212, 167, 106, 0.14);
+  border-color: rgba(212, 167, 106, 0.55);
+  color: #7C5824;
+}
+
+.lumii-step-block--extra {
+  animation: lumiiStepReveal 0.25s ease;
+}
+
+@keyframes lumiiStepReveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 600px) {

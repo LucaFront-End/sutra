@@ -160,6 +160,8 @@ const VELA_DE_ARENA_FALLBACK = {
     {
       id: 'color:',
       label: 'Color:',
+      wixKey: 'Color:',
+      isModifier: true,
       type: 'color',
       optKind: 'color',
       choices: [
@@ -182,10 +184,12 @@ const VELA_DE_ARENA_FALLBACK = {
     {
       id: 'aroma-1:',
       label: 'Aroma 1:',
+      wixKey: 'Aroma 1:',
+      isModifier: true,
       type: 'select',
       optKind: 'aroma',
       choices: [
-        { label: '"Abrazo de Calma" Manzanilla', value: '"Abrazo de Calma" Manzanilla', isDefault: false },
+        { label: '"Abrazo de Calma" Manzanilla', value: '"Abrazo de Calma" Manzanilla', isDefault: true },
         { label: '"Amanecer Vivo" Mandarina-Toronja', value: '"Amanecer Vivo" Mandarina-Toronja', isDefault: false },
         { label: '"Deseo Dorado" Ylang-Ylang', value: '"Deseo Dorado" Ylang-Ylang', isDefault: false },
         { label: '"Limpia Aura" Copal', value: '"Limpia Aura" Copal', isDefault: false },
@@ -196,26 +200,56 @@ const VELA_DE_ARENA_FALLBACK = {
         { label: '"Raiz Profunda" Patchouli', value: '"Raiz Profunda" Patchouli', isDefault: false },
         { label: '"Sol Interior" Naranja', value: '"Sol Interior" Naranja', isDefault: false },
         { label: '"Templo Interior" Incienso', value: '"Templo Interior" Incienso', isDefault: false },
-        { label: 'Sin Aroma', value: 'Sin Aroma', isDefault: true },
       ],
     },
     {
       id: 'vasija',
       label: 'Vasija',
+      wixKey: 'Vasija',
+      isModifier: false,
       type: 'pills',
       optKind: 'vasija',
       choices: [
-        { label: 'Sin Vasija', value: 'Sin Vasija', isDefault: true },
-        { label: 'Vasija chica blanca', value: 'Vasija chica blanca', isDefault: false },
-        { label: 'Vasija grande negra', value: 'Vasija grande negra', isDefault: false },
-        { label: 'Vasija grande blanca', value: 'Vasija grande blanca', isDefault: false },
-        { label: 'Vasija grande dorada', value: 'Vasija grande dorada', isDefault: false },
-        { label: 'Vasija chica tacita', value: 'Vasija chica tacita', isDefault: false },
-        { label: 'Vasija chica de Bambu', value: 'Vasija chica de Bambu', isDefault: false },
+        { label: 'Sin Vasija', value: 'Sin Vasija', priceDelta: 0, isDefault: true },
+        { label: 'Vasija chica blanca', value: 'Vasija chica blanca', priceDelta: 500, isDefault: false },
+        { label: 'Vasija chica Tacita', value: 'Vasija chica Tacita', priceDelta: 500, isDefault: false },
+        { label: 'Vasija chica de Bambu', value: 'Vasija chica de Bambu', priceDelta: 500, isDefault: false },
+        { label: 'Vasija grande Blanca', value: 'Vasija grande Blanca', priceDelta: 900, isDefault: false },
+        { label: 'Vasija grande Negra', value: 'Vasija grande Negra', priceDelta: 900, isDefault: false },
+        { label: 'Vasija grande Dorada', value: 'Vasija grande Dorada', priceDelta: 900, isDefault: false },
+      ],
+    },
+    {
+      id: 'aroma-2:',
+      label: 'Aroma 2:',
+      wixKey: 'Aroma 2:',
+      isModifier: true,
+      type: 'select',
+      optKind: 'aroma_extra',
+      choices: [
+        { label: '"Abrazo de Calma" Manzanilla', value: '"Abrazo de Calma" Manzanilla', isDefault: true },
+        { label: '"Amanecer Vivo" Mandarina-Toronja', value: '"Amanecer Vivo" Mandarina-Toronja', isDefault: false },
+        { label: '"Deseo Dorado" Ylang-Ylang', value: '"Deseo Dorado" Ylang-Ylang', isDefault: false },
+        { label: '"Limpia Aura" Copal', value: '"Limpia Aura" Copal', isDefault: false },
+        { label: '"Luz Alegre" Mandarina', value: '"Luz Alegre" Mandarina', isDefault: false },
+        { label: '"Madre Rose" Rosewood', value: '"Madre Rose" Rosewood', isDefault: false },
+        { label: '"Menta Clara" Toronja', value: '"Menta Clara" Toronja', isDefault: false },
+        { label: '"Noche Serena" Lavanda', value: '"Noche Serena" Lavanda', isDefault: false },
+        { label: '"Raiz Profunda" Patchouli', value: '"Raiz Profunda" Patchouli', isDefault: false },
+        { label: '"Sol Interior" Naranja', value: '"Sol Interior" Naranja', isDefault: false },
+        { label: '"Templo Interior" Incienso', value: '"Templo Interior" Incienso', isDefault: false },
       ],
     },
   ],
-  wixVariants: [],
+  wixVariants: [
+    { _id: 'ee60f122-113d-4199-8ee3-2a3a64cf2932', choices: { Vasija: 'Sin Vasija' }, variant: { priceData: { price: 690, discountedPrice: 690 } } },
+    { _id: '58089956-64e7-45fe-9d56-5abb3b260cee', choices: { Vasija: 'Vasija chica blanca' }, variant: { priceData: { price: 1190, discountedPrice: 1190 } } },
+    { _id: 'bcde60f0-f4c7-47f2-97b4-bd4f70c23694', choices: { Vasija: 'Vasija chica Tacita' }, variant: { priceData: { price: 1190, discountedPrice: 1190 } } },
+    { _id: 'f1cd66d2-463b-4f9c-bb2f-2856511b2bfe', choices: { Vasija: 'Vasija chica de Bambu' }, variant: { priceData: { price: 1190, discountedPrice: 1190 } } },
+    { _id: '0a627cc2-611f-48c3-9680-a385001647dd', choices: { Vasija: 'Vasija grande Blanca' }, variant: { priceData: { price: 1590, discountedPrice: 1590 } } },
+    { _id: 'c8401c85-7204-4ec5-8f1d-a4438a63025c', choices: { Vasija: 'Vasija grande Negra' }, variant: { priceData: { price: 1590, discountedPrice: 1590 } } },
+    { _id: '9a2627b3-32ea-43a3-9c96-84854324ba57', choices: { Vasija: 'Vasija grande Dorada' }, variant: { priceData: { price: 1590, discountedPrice: 1590 } } },
+  ],
   stock: { inStock: true, inventoryStatus: 'IN_STOCK' },
   isWixProduct: true,
 };
@@ -476,12 +510,16 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
     }
   }, [product]);
 
-  // Calculate dynamic price based on matching Wix variant (if priced) or base price + selected deltas
+  const isLargeVasijaValue = (val = '') => /grande/i.test(String(val));
+
+  // Calculate dynamic price based on matching Wix variant (variant options only; modifiers stay $0)
   const basePrice = product.priceNum || 0;
   let priceDeltaSum = 0;
 
-  if (product.options && Array.isArray(product.options)) {
-    product.options.forEach((opt) => {
+  const variantOptions = (product.options || []).filter((o) => !o.isModifier);
+
+  if (variantOptions.length > 0) {
+    variantOptions.forEach((opt) => {
       const selectedVal = selectedChoices[opt.id];
       const choice = opt.choices?.find((c) => c.value === selectedVal);
       if (choice?.priceDelta) {
@@ -491,12 +529,13 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
   }
 
   let matchedVariantPrice = null;
-  if (product.wixVariants && Array.isArray(product.wixVariants) && product.options?.length > 0) {
+  if (product.wixVariants && Array.isArray(product.wixVariants) && variantOptions.length > 0) {
     const exactVar = product.wixVariants.find((v) => {
       if (!v._id || v._id === '00000000-0000-0000-0000-000000000000' || !v.choices) return false;
-      return product.options.every((opt) => {
+      return variantOptions.every((opt) => {
         const picked = selectedChoices[opt.id];
-        return !picked || v.choices[opt.label] === picked;
+        const key = opt.wixKey || opt.label;
+        return !picked || v.choices[key] === picked || v.choices[opt.label] === picked;
       });
     });
     const rawVarPrice =
@@ -743,17 +782,33 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
     if (isAddingBundle || !onAddToCart) return;
     setIsAddingBundle(true);
     try {
-      // Build human-readable option summary & exact Wix Store options map
+      const vasijaOpt = product.options?.find(
+        (o) => o.optKind === 'vasija' || /vasija|contenedor/i.test(o.label || '')
+      );
+      const isLargeVasijaSelected = isLargeVasijaValue(
+        vasijaOpt ? selectedChoices[vasijaOpt.id] : ''
+      );
+
+      // Build human-readable option summary, Wix Store variant options, and Catalog V3 modifiers
       const optionLabels = [];
       const wixOptions = {};
+      const wixModifiers = {};
       if (product.options && Array.isArray(product.options)) {
         product.options.forEach((opt) => {
+          if (opt.optKind === 'aroma_extra' && vasijaOpt && !isLargeVasijaSelected) {
+            return;
+          }
           const val = selectedChoices[opt.id];
-          const choice = opt.choices?.find((c) => c.value === val);
+          const choice = opt.choices?.find((c) => c.value === val) || opt.choices?.[0];
           if (choice) {
             optionLabels.push(choice.label);
-            if (opt.label) {
-              wixOptions[opt.label] = choice.value;
+            const mapKey = opt.wixKey || opt.label;
+            if (mapKey) {
+              if (opt.isModifier) {
+                wixModifiers[mapKey] = choice.value;
+              } else {
+                wixOptions[mapKey] = choice.value;
+              }
             }
           }
         });
@@ -772,6 +827,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
         img: activeImg,
         customDetails: selectedChoices,
         wixOptions: Object.keys(wixOptions).length > 0 ? wixOptions : undefined,
+        wixModifiers: Object.keys(wixModifiers).length > 0 ? wixModifiers : undefined,
       };
 
       await onAddToCart(customizedItem);
@@ -968,13 +1024,18 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
             </a>
           </div>
 
-          {/* Dynamic Options Configurator: Guided 3-step builder for Vela de Arena Sutra, generic fallback otherwise */}
+          {/* Dynamic Options Configurator: Guided builder for Vela de Arena Sutra, generic fallback otherwise */}
           {product.options && product.options.length > 0 && (() => {
             const colorOption = product.options.find(
               (o) => o.optKind === 'color' || o.type === 'color' || /color/i.test(o.label || '')
             );
+            const aromaExtraOption = product.options.find(
+              (o) => o.optKind === 'aroma_extra' || /aroma\s*2|aroma\s*extra|extra\s*aroma/i.test(o.label || '')
+            );
             const aromaOption = product.options.find(
-              (o) => o.optKind === 'aroma' || /aroma|esencia/i.test(o.label || '')
+              (o) =>
+                o.optKind === 'aroma' ||
+                (o !== aromaExtraOption && /aroma|esencia/i.test(o.label || ''))
             );
             const vasijaOption = product.options.find(
               (o) => o.optKind === 'vasija' || /vasija|contenedor/i.test(o.label || '')
@@ -987,7 +1048,6 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
               /^sin\s*vasija$/i.test(String(c?.value || '').trim()) ||
               /^sin\s*vasija$/i.test(String(c?.label || '').trim());
 
-            const hasSinAromaChoice = Boolean(aromaOption?.choices?.some(isSinAromaChoice));
             const hasSinVasijaChoice = Boolean(vasijaOption?.choices?.some(isSinVasijaChoice));
 
             const isGuidedCandleBuilder = Boolean(
@@ -997,7 +1057,8 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
               (
                 product.sku?.toUpperCase() === VELA_DE_ARENA_SKU ||
                 product._wixId === VELA_DE_ARENA_WIX_ID ||
-                (hasSinAromaChoice && hasSinVasijaChoice)
+                Boolean(aromaExtraOption) ||
+                hasSinVasijaChoice
               )
             );
 
@@ -1138,40 +1199,31 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
               );
             }
 
-            // Guided 3-step builder for Vela de Arena Sutra
+            // Guided 4-step builder for Vela de Arena Sutra:
+            // 1. Color (Mandatory, modifier, $0) -> 2. Aroma (Mandatory list, modifier, $0)
+            // -> 3. Vasija (Optional, variant with pricing) -> 4. Aroma Extra (Modifier, $0, only if Vasija grande)
             const currentColorVal = selectedChoices[colorOption.id] || colorOption.choices[0]?.value;
-            const sinAromaChoice =
-              aromaOption.choices.find(isSinAromaChoice) ||
-              { label: 'Sin Aroma', value: 'Sin Aroma' };
             const includedAromas = aromaOption.choices.filter((c) => !isSinAromaChoice(c));
-            const currentAromaVal = selectedChoices[aromaOption.id] ?? sinAromaChoice.value;
-            const isAromaIncluded = !/^sin\s*aroma$/i.test(String(currentAromaVal || '').trim());
+            const rawAromaVal = selectedChoices[aromaOption.id];
+            const currentAromaVal =
+              rawAromaVal && !/^sin\s*aroma$/i.test(String(rawAromaVal).trim())
+                ? rawAromaVal
+                : (includedAromas[0]?.value || '');
 
             const sinVasijaChoice =
               vasijaOption.choices.find(isSinVasijaChoice) ||
-              { label: 'Sin Vasija', value: 'Sin Vasija' };
+              { label: 'Sin Vasija', value: 'Sin Vasija', priceDelta: 0 };
             const includedVasijas = vasijaOption.choices.filter((c) => !isSinVasijaChoice(c));
             const currentVasijaVal = selectedChoices[vasijaOption.id] ?? sinVasijaChoice.value;
             const isVasijaIncluded = !/^sin\s*vasija$/i.test(String(currentVasijaVal || '').trim());
+            const isLargeVasijaSelected = isLargeVasijaValue(currentVasijaVal);
 
-            const handleSelectAromaMode = (include) => {
-              if (!include) {
-                if (isAromaIncluded) {
-                  const prevChoice = includedAromas.find((c) => c.value === currentAromaVal);
-                  if (prevChoice) lastAromaChoiceRef.current = prevChoice;
-                }
-                handleOptionChange(aromaOption.id, sinAromaChoice);
-              } else {
-                const restore =
-                  (lastAromaChoiceRef.current &&
-                    includedAromas.find((c) => c.value === lastAromaChoiceRef.current.value)) ||
-                  includedAromas[0];
-                if (restore) {
-                  lastAromaChoiceRef.current = restore;
-                  handleOptionChange(aromaOption.id, restore);
-                }
-              }
-            };
+            const includedExtraAromas = aromaExtraOption
+              ? aromaExtraOption.choices.filter((c) => !isSinAromaChoice(c))
+              : [];
+            const currentAromaExtraVal = aromaExtraOption
+              ? (selectedChoices[aromaExtraOption.id] || includedExtraAromas[0]?.value || '')
+              : '';
 
             const handleSelectVasijaMode = (include) => {
               if (!include) {
@@ -1194,12 +1246,13 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
 
             return (
               <div className="pdp-configurator-box lumii-configurator">
-                {/* STEP 1: COLOR BLANCO O NEGRO */}
+                {/* STEP 1: COLOR BLANCO O NEGRO (MODIFICADOR OBLIGATORIO · $0) */}
                 <div className="lumii-step-block">
                   <div className="lumii-step-header">
                     <span className="lumii-step-title">
                       <span className="lumii-step-num">1</span>
                       <span>Elige el color de cera</span>
+                      <span className="lumii-step-tag">Obligatorio</span>
                     </span>
                     <strong className="lumii-step-value">{currentColorVal}</strong>
                   </div>
@@ -1243,79 +1296,58 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                   </div>
                 </div>
 
-                {/* STEP 2: AROMA (SIN AROMA / INCLUIR AROMA) */}
+                {/* STEP 2: AROMA (MODIFICADOR OBLIGATORIO · INCLUIDO SIN COSTO) */}
                 <div className="lumii-step-block">
                   <div className="lumii-step-header">
                     <span className="lumii-step-title">
                       <span className="lumii-step-num">2</span>
-                      <span>¿Quieres incluir aroma?</span>
+                      <span>Elige tu aroma</span>
+                      <span className="lumii-step-tag">Obligatorio · Incluido</span>
                     </span>
                     <strong className="lumii-step-value">{currentAromaVal}</strong>
                   </div>
 
-                  <div className="lumii-mode-toggle">
-                    <button
-                      type="button"
-                      data-testid="aroma-mode-none"
-                      className={`lumii-mode-btn ${!isAromaIncluded ? 'is-active' : ''}`}
-                      onClick={() => handleSelectAromaMode(false)}
-                    >
-                      <strong>Sin aroma</strong>
-                      <span>Cera neutra sin fragancia</span>
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="aroma-mode-include"
-                      className={`lumii-mode-btn ${isAromaIncluded ? 'is-active' : ''}`}
-                      onClick={() => handleSelectAromaMode(true)}
-                    >
-                      <strong>Incluir aroma</strong>
-                      <span>Elige entre {includedAromas.length} esencias</span>
-                    </button>
-                  </div>
-
-                  {isAromaIncluded && (
-                    <div className="lumii-subpanel" data-testid="aroma-options-panel">
-                      <div className="lumii-aroma-grid">
-                        {includedAromas.map((choice) => {
-                          const isSelected = currentAromaVal === choice.value;
-                          const visual = resolveAromaVisual(choice);
-                          return (
-                            <button
-                              key={choice.value}
-                              type="button"
-                              className={`lumii-choice-card ${isSelected ? 'is-active' : ''}`}
-                              onClick={() => {
-                                lastAromaChoiceRef.current = choice;
-                                handleOptionChange(aromaOption.id, choice);
-                              }}
-                            >
-                              {visual.img && (
-                                <img
-                                  src={visual.img}
-                                  alt={visual.ritualName}
-                                  className="lumii-choice-thumb"
-                                  loading="eager"
-                                />
-                              )}
-                              <span className="lumii-choice-text">
-                                <strong>{visual.ritualName}</strong>
-                                <small>{visual.botanicalNote}</small>
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                  <div className="lumii-subpanel" data-testid="aroma-options-panel">
+                    <div className="lumii-aroma-grid">
+                      {includedAromas.map((choice) => {
+                        const isSelected = currentAromaVal === choice.value;
+                        const visual = resolveAromaVisual(choice);
+                        return (
+                          <button
+                            key={choice.value}
+                            type="button"
+                            className={`lumii-choice-card ${isSelected ? 'is-active' : ''}`}
+                            onClick={() => {
+                              lastAromaChoiceRef.current = choice;
+                              handleOptionChange(aromaOption.id, choice);
+                            }}
+                          >
+                            {visual.img && (
+                              <img
+                                src={visual.img}
+                                alt={visual.ritualName}
+                                className="lumii-choice-thumb"
+                                loading="eager"
+                              />
+                            )}
+                            <span className="lumii-choice-text">
+                              <strong>{visual.ritualName}</strong>
+                              <small>{visual.botanicalNote}</small>
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+                  </div>
                 </div>
 
-                {/* STEP 3: VASIJA (SIN VASIJA / AGREGAR VASIJA) */}
+                {/* STEP 3: VASIJA (VARIANTE OPCIONAL · MODIFICA PRECIO) */}
                 <div className="lumii-step-block">
                   <div className="lumii-step-header">
                     <span className="lumii-step-title">
                       <span className="lumii-step-num">3</span>
                       <span>¿Quieres agregar vasija?</span>
+                      <span className="lumii-step-tag">Opcional</span>
                     </span>
                     <strong className="lumii-step-value">{currentVasijaVal}</strong>
                   </div>
@@ -1347,6 +1379,11 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                         {includedVasijas.map((choice) => {
                           const isSelected = currentVasijaVal === choice.value;
                           const visual = resolveVasijaVisual(choice);
+                          const isLargeChoice = isLargeVasijaValue(choice.value || choice.label);
+                          const deltaText =
+                            choice.priceDelta > 0
+                              ? `+$${choice.priceDelta.toLocaleString()} MXN${isLargeChoice ? ' · +1 Aroma extra' : ''}`
+                              : visual.finishNote;
                           return (
                             <button
                               key={choice.value}
@@ -1364,11 +1401,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                               />
                               <span className="lumii-choice-text">
                                 <strong>{visual.label}</strong>
-                                <small>
-                                  {choice.priceDelta
-                                    ? `${visual.finishNote} · +$${choice.priceDelta} MXN`
-                                    : visual.finishNote}
-                                </small>
+                                <small>{deltaText}</small>
                               </span>
                             </button>
                           );
@@ -1378,6 +1411,55 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                   )}
                 </div>
 
+                {/* STEP 4: AROMA EXTRA (SOLO SI ELIGEN VASIJA GRANDE · MODIFICADOR $0) */}
+                {aromaExtraOption && isLargeVasijaSelected && (
+                  <div
+                    className="lumii-step-block lumii-step-block--extra"
+                    data-testid="aroma-extra-step"
+                  >
+                    <div className="lumii-step-header">
+                      <span className="lumii-step-title">
+                        <span className="lumii-step-num">4</span>
+                        <span>Elige tu aroma extra</span>
+                        <span className="lumii-step-tag lumii-step-tag--bonus">
+                          Incluido con vasija grande
+                        </span>
+                      </span>
+                      <strong className="lumii-step-value">{currentAromaExtraVal}</strong>
+                    </div>
+
+                    <div className="lumii-subpanel" data-testid="aroma-extra-options-panel">
+                      <div className="lumii-aroma-grid">
+                        {includedExtraAromas.map((choice) => {
+                          const isSelected = currentAromaExtraVal === choice.value;
+                          const visual = resolveAromaVisual(choice);
+                          return (
+                            <button
+                              key={choice.value}
+                              type="button"
+                              className={`lumii-choice-card ${isSelected ? 'is-active' : ''}`}
+                              onClick={() => handleOptionChange(aromaExtraOption.id, choice)}
+                            >
+                              {visual.img && (
+                                <img
+                                  src={visual.img}
+                                  alt={visual.ritualName}
+                                  className="lumii-choice-thumb"
+                                  loading="eager"
+                                />
+                              )}
+                              <span className="lumii-choice-text">
+                                <strong>{visual.ritualName}</strong>
+                                <small>{visual.botanicalNote}</small>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* SUMMARY BAR */}
                 <div className="lumii-summary-bar" aria-label="Resumen de tu configuración">
                   <span className="lumii-summary-label">Tu ritual:</span>
@@ -1385,6 +1467,11 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                     <span className="lumii-summary-chip">{currentColorVal}</span>
                     <span className="lumii-summary-chip">{currentAromaVal}</span>
                     <span className="lumii-summary-chip">{currentVasijaVal}</span>
+                    {aromaExtraOption && isLargeVasijaSelected && currentAromaExtraVal && (
+                      <span className="lumii-summary-chip lumii-summary-chip--accent">
+                        Extra: {currentAromaExtraVal}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
