@@ -510,7 +510,8 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
     }
   }, [product]);
 
-  const isLargeVasijaValue = (val = '') => /grande/i.test(String(val));
+  const isVasijaSelectedValue = (val = '') =>
+    Boolean(String(val).trim()) && !/^sin\s*vasija$/i.test(String(val).trim());
 
   // Calculate dynamic price based on matching Wix variant (variant options only; modifiers stay $0)
   const basePrice = product.priceNum || 0;
@@ -785,7 +786,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
       const vasijaOpt = product.options?.find(
         (o) => o.optKind === 'vasija' || /vasija|contenedor/i.test(o.label || '')
       );
-      const isLargeVasijaSelected = isLargeVasijaValue(
+      const hasVasijaSelected = isVasijaSelectedValue(
         vasijaOpt ? selectedChoices[vasijaOpt.id] : ''
       );
 
@@ -795,7 +796,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
       const wixModifiers = {};
       if (product.options && Array.isArray(product.options)) {
         product.options.forEach((opt) => {
-          if (opt.optKind === 'aroma_extra' && vasijaOpt && !isLargeVasijaSelected) {
+          if (opt.optKind === 'aroma_extra' && vasijaOpt && !hasVasijaSelected) {
             return;
           }
           const val = selectedChoices[opt.id];
@@ -1215,8 +1216,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
               { label: 'Sin Vasija', value: 'Sin Vasija', priceDelta: 0 };
             const includedVasijas = vasijaOption.choices.filter((c) => !isSinVasijaChoice(c));
             const currentVasijaVal = selectedChoices[vasijaOption.id] ?? sinVasijaChoice.value;
-            const isVasijaIncluded = !/^sin\s*vasija$/i.test(String(currentVasijaVal || '').trim());
-            const isLargeVasijaSelected = isLargeVasijaValue(currentVasijaVal);
+            const isVasijaIncluded = isVasijaSelectedValue(currentVasijaVal);
 
             const includedExtraAromas = aromaExtraOption
               ? aromaExtraOption.choices.filter((c) => !isSinAromaChoice(c))
@@ -1379,10 +1379,9 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                         {includedVasijas.map((choice) => {
                           const isSelected = currentVasijaVal === choice.value;
                           const visual = resolveVasijaVisual(choice);
-                          const isLargeChoice = isLargeVasijaValue(choice.value || choice.label);
                           const deltaText =
                             choice.priceDelta > 0
-                              ? `+$${choice.priceDelta.toLocaleString()} MXN${isLargeChoice ? ' · +1 Aroma extra' : ''}`
+                              ? `+$${choice.priceDelta.toLocaleString()} MXN · +1 Aroma extra`
                               : visual.finishNote;
                           return (
                             <button
@@ -1411,8 +1410,8 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                   )}
                 </div>
 
-                {/* STEP 4: AROMA EXTRA (SOLO SI ELIGEN VASIJA GRANDE · MODIFICADOR $0) */}
-                {aromaExtraOption && isLargeVasijaSelected && (
+                {/* STEP 4: AROMA EXTRA (INCLUIDO AL AGREGAR VASIJA CHICA O GRANDE · MODIFICADOR $0) */}
+                {aromaExtraOption && isVasijaIncluded && (
                   <div
                     className="lumii-step-block lumii-step-block--extra"
                     data-testid="aroma-extra-step"
@@ -1422,7 +1421,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                         <span className="lumii-step-num">4</span>
                         <span>Elige tu aroma extra</span>
                         <span className="lumii-step-tag lumii-step-tag--bonus">
-                          Incluido con vasija grande
+                          Incluido con tu vasija
                         </span>
                       </span>
                       <strong className="lumii-step-value">{currentAromaExtraVal}</strong>
@@ -1467,7 +1466,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                     <span className="lumii-summary-chip">{currentColorVal}</span>
                     <span className="lumii-summary-chip">{currentAromaVal}</span>
                     <span className="lumii-summary-chip">{currentVasijaVal}</span>
-                    {aromaExtraOption && isLargeVasijaSelected && currentAromaExtraVal && (
+                    {aromaExtraOption && isVasijaIncluded && currentAromaExtraVal && (
                       <span className="lumii-summary-chip lumii-summary-chip--accent">
                         Extra: {currentAromaExtraVal}
                       </span>
