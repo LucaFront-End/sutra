@@ -166,6 +166,36 @@ export function formatDescriptionHtml(rawHtml, plainText) {
 }
 
 /**
+ * Computes normalized discount metadata when originalPriceNum strictly exceeds priceNum.
+ * @param {number|string} priceNum
+ * @param {number|string|null} originalPriceNum
+ * @returns {{ hasDiscount: boolean, discountAmount: number, discountPct: number, originalPriceFormatted: string|null }}
+ */
+export function getProductDiscount(priceNum, originalPriceNum) {
+  const current = Number(priceNum);
+  const original = Number(originalPriceNum);
+  const hasDiscount =
+    Number.isFinite(current) &&
+    Number.isFinite(original) &&
+    current >= 0 &&
+    original > current;
+  if (!hasDiscount) {
+    return {
+      hasDiscount: false,
+      discountAmount: 0,
+      discountPct: 0,
+      originalPriceFormatted: null,
+    };
+  }
+  return {
+    hasDiscount: true,
+    discountAmount: Math.round(original - current),
+    discountPct: Math.round(((original - current) / original) * 100),
+    originalPriceFormatted: `$${original.toLocaleString()} MXN`,
+  };
+}
+
+/**
  * Normalizes a Wix Stores product into the shape expected by Sutra components.
  */
 export function normalizeProduct(wixProduct, collectionMeta, v3Product = null) {
@@ -197,8 +227,8 @@ export function normalizeProduct(wixProduct, collectionMeta, v3Product = null) {
   const rawDiscountedPrice = priceData?.discountedPrice;
   const rawOriginalPrice = priceData?.price;
 
-  let priceNum = 0;
-  let originalPriceNum = null;
+  let priceNum;
+  let originalPriceNum;
 
   if (rawDiscountedPrice !== undefined && rawOriginalPrice !== undefined && rawOriginalPrice > rawDiscountedPrice) {
     priceNum = Number(rawDiscountedPrice);
@@ -206,6 +236,16 @@ export function normalizeProduct(wixProduct, collectionMeta, v3Product = null) {
   } else {
     priceNum = Number(rawOriginalPrice ?? rawDiscountedPrice ?? 0);
     originalPriceNum = null;
+  }
+
+  // Fallback to Catalog V3 pricing when V1 discount fields are absent
+  const v3ActualMin = Number(v3Product?.actualPriceRange?.minValue?.amount);
+  const v3CompareMin = Number(v3Product?.compareAtPriceRange?.minValue?.amount);
+  if (!priceNum && Number.isFinite(v3ActualMin) && v3ActualMin > 0) {
+    priceNum = v3ActualMin;
+  }
+  if (originalPriceNum === null && Number.isFinite(v3CompareMin) && v3CompareMin > priceNum) {
+    originalPriceNum = v3CompareMin;
   }
 
   // Extract all media images and convert wix:image:// to cdn urls
@@ -497,6 +537,7 @@ export function normalizeProduct(wixProduct, collectionMeta, v3Product = null) {
     emotionalName: ribbon || (subcategory === 'jardin-zen' ? 'Meditación & Enfoque' : 'Ritual Sutra'),
     price: `$${priceNum.toLocaleString()} MXN`,
     priceNum,
+    originalPrice: originalPriceNum ? `$${originalPriceNum.toLocaleString()} MXN` : null,
     originalPriceNum,
     category,
     subcategory,

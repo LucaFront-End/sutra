@@ -235,6 +235,21 @@
   z-index: 2;
 }
 
+.product-sale-badge {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  background: rgba(44, 30, 20, 0.88);
+  backdrop-filter: blur(8px);
+  color: #FAF7F2;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  z-index: 2;
+}
+
 .shop-item-hover {
   position: absolute;
   inset: 0;
@@ -331,10 +346,24 @@
   padding-top: 0.85rem;
 }
 
+.shop-item-price-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .shop-item-price {
   font-size: 0.95rem;
   font-weight: 600;
   color: #2C1E14;
+}
+
+.shop-item-original-price {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: #9A8D82;
+  text-decoration: line-through;
 }
 
 .no-products {

@@ -5,6 +5,7 @@ import { useWixProducts } from '../hooks/useWixProducts';
 import {
   parseWixMediaUrl,
   formatDescriptionHtml,
+  getProductDiscount,
   VELA_DE_ARENA_SKU,
   VELA_DE_ARENA_WIX_ID,
   VELA_DE_ARENA_CANONICAL_SLUG,
@@ -530,6 +531,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
   }
 
   let matchedVariantPrice = null;
+  let matchedVariantOriginalPrice = null;
   if (product.wixVariants && Array.isArray(product.wixVariants) && variantOptions.length > 0) {
     const exactVar = product.wixVariants.find((v) => {
       if (!v._id || v._id === '00000000-0000-0000-0000-000000000000' || !v.choices) return false;
@@ -541,8 +543,17 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
     });
     const rawVarPrice =
       exactVar?.variant?.priceData?.discountedPrice ?? exactVar?.variant?.priceData?.price;
+    const rawVarOrigPrice = exactVar?.variant?.priceData?.price;
     if (rawVarPrice !== undefined && Number.isFinite(Number(rawVarPrice))) {
       matchedVariantPrice = Number(rawVarPrice);
+    }
+    if (
+      rawVarOrigPrice !== undefined &&
+      Number.isFinite(Number(rawVarOrigPrice)) &&
+      matchedVariantPrice !== null &&
+      Number(rawVarOrigPrice) > matchedVariantPrice
+    ) {
+      matchedVariantOriginalPrice = Number(rawVarOrigPrice);
     }
   }
 
@@ -550,6 +561,25 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
     matchedVariantPrice !== null
       ? Math.max(0, matchedVariantPrice)
       : Math.max(0, basePrice + priceDeltaSum);
+
+  const baseOriginalPrice =
+    product.originalPriceNum && Number(product.originalPriceNum) > basePrice
+      ? Number(product.originalPriceNum)
+      : null;
+
+  const totalOriginalPrice =
+    matchedVariantOriginalPrice !== null
+      ? matchedVariantOriginalPrice
+      : baseOriginalPrice !== null &&
+        (matchedVariantPrice === null || Math.abs(totalPrice - (basePrice + priceDeltaSum)) < 0.01)
+        ? Math.max(0, baseOriginalPrice + priceDeltaSum)
+        : null;
+
+  const {
+    hasDiscount,
+    discountAmount,
+    discountPct,
+  } = getProductDiscount(totalPrice, totalOriginalPrice);
 
   const showLighterAddon = Boolean(lighterProduct) && !isLighterProduct;
   const lighterPriceNum = Number(lighterProduct?.priceNum) || 385;
@@ -825,6 +855,8 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
         emotionalName: product.emotionalName || 'Ritual Sutra',
         price: `$${totalPrice.toLocaleString()} MXN`,
         priceNum: totalPrice,
+        originalPrice: hasDiscount ? `$${totalOriginalPrice.toLocaleString()} MXN` : null,
+        originalPriceNum: hasDiscount ? totalOriginalPrice : null,
         img: activeImg,
         customDetails: selectedChoices,
         wixOptions: Object.keys(wixOptions).length > 0 ? wixOptions : undefined,
@@ -1004,7 +1036,21 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
             <h1 className="pdp-title">{product.name}</h1>
             
             <div className="pdp-price-wrap">
-              <span className="pdp-price">${totalPrice.toLocaleString()} MXN</span>
+              <div className="pdp-price-main-group">
+                <span className={`pdp-price ${hasDiscount ? 'pdp-price--sale' : ''}`}>
+                  ${totalPrice.toLocaleString()} MXN
+                </span>
+                {hasDiscount && (
+                  <span className="pdp-original-price">
+                    ${totalOriginalPrice.toLocaleString()} MXN
+                  </span>
+                )}
+              </div>
+              {hasDiscount && (
+                <span className="pdp-discount-badge">
+                  -{discountPct}% · Ahorra ${discountAmount.toLocaleString()} MXN
+                </span>
+              )}
               {totalPrice >= 1200 && (
                 <span className="pdp-shipping-tag">✓ Envío gratuito</span>
               )}
@@ -1707,29 +1753,46 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
         <section className="product-cross-sell container">
           <h2 className="cross-sell-title">Completa tu Santuario</h2>
           <div className="cross-sell-grid">
-            {complementaryProducts.map((cross) => (
-              <div
-                key={cross._wixId || cross.id}
-                className="cross-sell-item"
-                onClick={() => {
-                  const targetSlug = cross.slug || cross._wixId || cross.id;
-                  if (onNavigate) onNavigate('product', cross);
-                  navigate(`/producto/${targetSlug}`);
-                }}
-              >
-                <div className="shop-item-img-wrap">
-                  <img src={cross.img} alt={cross.name} loading="lazy" />
-                </div>
-                <div className="shop-item-info">
-                  <span className="shop-item-mood">{cross.emotionalName}</span>
-                  <h3 className="shop-item-title">{cross.name}</h3>
-                  <p className="shop-item-desc">{cross.shortDesc}</p>
-                  <div className="shop-item-bottom">
-                    <span className="shop-item-price">{cross.price}</span>
+            {complementaryProducts.map((cross) => {
+              const {
+                hasDiscount: crossHasDiscount,
+                discountPct: crossDiscountPct,
+                originalPriceFormatted: crossOrigPrice,
+              } = getProductDiscount(cross.priceNum, cross.originalPriceNum);
+              return (
+                <div
+                  key={cross._wixId || cross.id}
+                  className="cross-sell-item"
+                  onClick={() => {
+                    const targetSlug = cross.slug || cross._wixId || cross.id;
+                    if (onNavigate) onNavigate('product', cross);
+                    navigate(`/producto/${targetSlug}`);
+                  }}
+                >
+                  <div className="shop-item-img-wrap">
+                    {crossHasDiscount && (
+                      <span className="product-sale-badge">-{crossDiscountPct}%</span>
+                    )}
+                    <img src={cross.img} alt={cross.name} loading="lazy" />
+                  </div>
+                  <div className="shop-item-info">
+                    <span className="shop-item-mood">{cross.emotionalName}</span>
+                    <h3 className="shop-item-title">{cross.name}</h3>
+                    <p className="shop-item-desc">{cross.shortDesc}</p>
+                    <div className="shop-item-bottom">
+                      <div className="shop-item-price-group">
+                        <span className="shop-item-price">{cross.price}</span>
+                        {crossHasDiscount && (
+                          <span className="shop-item-original-price">
+                            {crossOrigPrice}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

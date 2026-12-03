@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { getProductDiscount } from '../lib/wixProducts';
 import { storeCategories, allProducts } from '../data/shopData';
 import { useWixProducts } from '../hooks/useWixProducts';
 import SEO from '../components/SEO';
@@ -186,56 +187,72 @@ export default function Shop({ onNavigate, initialCategory = 'all', initialSubca
             </div>
           ) : (
             <div className="shop-grid">
-              {filteredProducts.map((product) => (
-                <article 
-                  className="shop-item" 
-                  key={product._wixId || product.id}
-                  onClick={() => handleProductClick(product)}
-                >
-                  <div className="shop-item-img-wrap">
-                    {product.tag && <span className="product-badge">{product.tag}</span>}
-                    <img 
-                      src={product.img || product.images?.[0]?.src || product.images?.[0]} 
-                      alt={product.name} 
-                      loading="lazy"
-                      onError={(e) => {
-                        e.target.src = '/assets/images/cera-blanca.jpg';
-                      }}
-                    />
-                    <div className="shop-item-hover">
-                      <button 
-                        className="btn-quick-view"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleProductClick(product);
+              {filteredProducts.map((product) => {
+                const { hasDiscount, discountPct, originalPriceFormatted } =
+                  getProductDiscount(product.priceNum, product.originalPriceNum);
+                return (
+                  <article
+                    className="shop-item"
+                    key={product._wixId || product.id}
+                    onClick={() => handleProductClick(product)}
+                  >
+                    <div className="shop-item-img-wrap">
+                      {product.tag && <span className="product-badge">{product.tag}</span>}
+                      {hasDiscount && (
+                        <span className="product-sale-badge">-{discountPct}%</span>
+                      )}
+                      <img
+                        src={product.img || product.images?.[0]?.src || product.images?.[0]}
+                        alt={product.name}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.target.src = '/assets/images/cera-blanca.jpg';
                         }}
-                      >
-                        Ver Ritual
-                      </button>
-                      {onAddToCart && (
-                        <button 
-                          className="btn-quick-add"
+                      />
+                      <div className="shop-item-hover">
+                        <button
+                          className="btn-quick-view"
                           onClick={(e) => {
                             e.stopPropagation();
-                            onAddToCart(product);
+                            handleProductClick(product);
                           }}
                         >
-                          + Añadir
+                          Ver Ritual
                         </button>
-                      )}
+                        {onAddToCart && (
+                          <button
+                            className="btn-quick-add"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAddToCart(product);
+                            }}
+                          >
+                            + Añadir
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="shop-item-info">
-                    <span className="shop-item-mood">{product.emotionalName || 'Ritual Sutra'}</span>
-                    <h3 className="shop-item-title">{product.name}</h3>
-                    <p className="shop-item-desc">{product.shortDesc || product.description}</p>
-                    <div className="shop-item-bottom">
-                      <span className="shop-item-price">{product.price || `$${product.priceNum} MXN`}</span>
+                    <div className="shop-item-info">
+                      <span className="shop-item-mood">{product.emotionalName || 'Ritual Sutra'}</span>
+                      <h3 className="shop-item-title">{product.name}</h3>
+                      <p className="shop-item-desc">{product.shortDesc || product.description}</p>
+                      <div className="shop-item-bottom">
+                        <div className="shop-item-price-group">
+                          <span className="shop-item-price">
+                            {product.price || `$${Number(product.priceNum || 0).toLocaleString()} MXN`}
+                          </span>
+                          {hasDiscount && (
+                            <span className="shop-item-original-price">
+                              {originalPriceFormatted}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
 
