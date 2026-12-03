@@ -228,14 +228,13 @@ export function normalizeProduct(wixProduct, collectionMeta, v3Product = null) {
   const rawOriginalPrice = priceData?.price;
 
   let priceNum;
-  let originalPriceNum;
+  let originalPriceNum = null;
 
   if (rawDiscountedPrice !== undefined && rawOriginalPrice !== undefined && rawOriginalPrice > rawDiscountedPrice) {
     priceNum = Number(rawDiscountedPrice);
     originalPriceNum = Number(rawOriginalPrice);
   } else {
     priceNum = Number(rawOriginalPrice ?? rawDiscountedPrice ?? 0);
-    originalPriceNum = null;
   }
 
   // Fallback to Catalog V3 pricing when V1 discount fields are absent

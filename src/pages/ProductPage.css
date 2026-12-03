@@ -1029,6 +1029,7 @@
 }
 
 .cross-sell-item .shop-item-img-wrap {
+  position: relative;
   aspect-ratio: 1 / 1;
 }
 
