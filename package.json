@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "sitemap": "node scripts/generate-sitemaps.mjs",
-    "build": "node scripts/generate-sitemaps.mjs && vite build",
+    "build": "node scripts/generate-sitemaps.mjs && vite build && node scripts/prerender-seo.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

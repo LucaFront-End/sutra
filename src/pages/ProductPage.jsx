@@ -15,6 +15,7 @@ import ProductReviews from '../components/ProductReviews';
 import ProductHowToUse from '../components/ProductHowToUse';
 import SEO from '../components/SEO';
 import { getProductSEO } from '../data/seoConfig';
+import { readPrerenderedProduct } from '../lib/landingService';
 import './ProductPage.css';
 
 const VELA_DE_ARENA_RAW_DESCRIPTION =
@@ -279,7 +280,8 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
     targetSlugNorm === 'copia-de-kit-de-velas-de-arena-2-esencias-contenedor-dorado';
 
   const wixList = wixProducts || [];
-  const matchedProduct = (
+  const prerenderedProduct = slug ? readPrerenderedProduct(slug) : null;
+  const exactMatchedProduct = (
     isVelaDeArenaSlug
       ? (
           wixList.find(
@@ -309,12 +311,14 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
                   p.id === slug ||
                   normalizeSlug(p.slug) === targetSlugNorm
               )
+              || (isCompleteProduct(prerenderedProduct) ? prerenderedProduct : null)
             : null
         )
-  ) || (isCompleteProduct(incomingProduct) ? incomingProduct : null)
-    || (wixList.length > 0 ? wixList[0] : allProducts[0]);
+  ) || (isCompleteProduct(incomingProduct) ? incomingProduct : null);
 
-  const product = matchedProduct;
+  const product =
+    exactMatchedProduct || (wixList.length > 0 ? wixList[0] : allProducts[0]);
+  const shouldRenderProductSeo = Boolean(exactMatchedProduct || !slug || !wixLoading);
 
   const lighterProduct =
     wixList.find(
@@ -929,7 +933,7 @@ export default function ProductPage({ product: incomingProduct, onNavigate, onAd
 
   return (
     <div className="product-page fade-in">
-      <SEO {...seoData} />
+      {shouldRenderProductSeo && <SEO {...seoData} />}
       {/* Top back navigation */}
       <div className="product-nav container">
         <button 

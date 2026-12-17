@@ -89,6 +89,26 @@ export const SEO_DATA = {
     type: 'website',
   },
 
+  // 9.1 SUBCATEGORÍAS DE ACCESORIOS RITUALES
+  accesoriosJardinZen: {
+    title: 'Jardines Zen Artesanales de Madera y Cuarzo | Sutra México',
+    description: 'Descubre jardines zen artesanales en Sutra México: bandejas de madera maciza, arena de cuarzo mineral, piedras de río y rastrillo de bambú para meditación activa.',
+    canonical: `${SITE_URL}/tienda/accesorios/jardin-zen`,
+    type: 'website',
+  },
+  accesoriosCartasRituales: {
+    title: 'Cartas de Rituales e Intención Diaria | Sutra México',
+    description: 'Explora mazos de cartas de rituales, mindfulness e intención matutina en Sutra México. Herramientas conscientes para pausar y conectar cada día.',
+    canonical: `${SITE_URL}/tienda/accesorios/cartas-rituales`,
+    type: 'website',
+  },
+  accesoriosVasijas: {
+    title: 'Vasijas de Cerámica Artesanal para Velas de Arena | Sutra',
+    description: 'Vasijas wabi-sabi y contenedores de cerámica artesanal resistentes al calor para tus velas de arena y velas en polvo en Sutra México.',
+    canonical: `${SITE_URL}/tienda/accesorios/vasijas`,
+    type: 'website',
+  },
+
   // 10. VELAS DE ARENA
   velas: {
     title: 'Velas de Arena y Velas en Polvo en México | Sutra',
@@ -120,7 +140,33 @@ export const SEO_DATA = {
     canonical: `${SITE_URL}/links`,
     type: 'website',
   },
+
+  // 14. CUENTA DE USUARIO (PRIVADA / NOINDEX)
+  cuenta: {
+    title: 'Mi Cuenta | Sutra México',
+    description: 'Accede a tu cuenta de Sutra México para gestionar tus pedidos, suscripciones Mystery Box y reseñas.',
+    canonical: `${SITE_URL}/cuenta`,
+    type: 'website',
+    robots: 'noindex, nofollow',
+  },
+
+  // 15. CONSOLA ADMIN META (PRIVADA / NOINDEX)
+  adminMeta: {
+    title: 'Administrador Meta Pixel y Código Global | Sutra México',
+    description: 'Consola privada de administración de Meta Pixel y seguimiento global de Sutra México.',
+    canonical: `${SITE_URL}/admin-meta`,
+    type: 'website',
+    robots: 'noindex, nofollow',
+  },
 };
+
+function humanizeSubcategorySlug(sub = '') {
+  return String(sub || '')
+    .replace(/-/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
 
 /**
  * Retorna los metadatos SEO exactos según la categoría de tienda
@@ -128,12 +174,18 @@ export const SEO_DATA = {
 export function getCategorySEO(category = 'all', subcategory = null) {
   if (category === 'velas') return SEO_DATA.velas;
   if (category === 'aromas') return SEO_DATA.aromas;
-  if (category === 'te') return SEO_DATA.te;
+  if (category === 'te' || category === 'tes') return SEO_DATA.te;
   if (category === 'accesorios') {
     if (subcategory) {
+      if (subcategory === 'jardin-zen') return SEO_DATA.accesoriosJardinZen;
+      if (subcategory === 'cartas-rituales') return SEO_DATA.accesoriosCartasRituales;
+      if (subcategory === 'vasijas') return SEO_DATA.accesoriosVasijas;
+      const label = humanizeSubcategorySlug(subcategory);
       return {
-        ...SEO_DATA.accesorios,
+        title: `${label} · Accesorios para Velas y Rituales | Sutra México`,
+        description: `Descubre ${label.toLowerCase()} y accesorios artesanales para velas de arena y rituales de bienestar en Sutra México.`,
         canonical: `${SITE_URL}/tienda/accesorios/${subcategory}`,
+        type: 'website',
       };
     }
     return SEO_DATA.accesorios;
@@ -155,9 +207,20 @@ export function getProductSEO(product) {
   const name = product.name || 'Vela de Arena Sutra';
   const slug = product.slug || product._wixId || product.id;
   const retailerItemId = String(product._wixId || product.id || slug);
-  const desc = product.shortDesc || product.description || SEO_DATA.tienda.description;
+  const genericShort =
+    !product.shortDesc ||
+    product.shortDesc === 'Elemento ritual artesanal de bienestar y conexión.';
+  const rawDesc =
+    (!genericShort && product.shortDesc && product.shortDesc.length >= 45)
+      ? product.shortDesc
+      : (product.description || product.shortDesc || SEO_DATA.tienda.description);
+  const desc = String(rawDesc).replace(/\s+/g, ' ').trim().slice(0, 165);
   const rawImg = product.img || (product.images && product.images[0]?.src) || DEFAULT_OG_IMAGE;
-  const imgUrl = typeof rawImg === 'string' ? rawImg : (rawImg?.src || DEFAULT_OG_IMAGE);
+  const candidateImg = typeof rawImg === 'string' ? rawImg : (rawImg?.src || DEFAULT_OG_IMAGE);
+  const imgUrl =
+    typeof candidateImg === 'string' && candidateImg.startsWith('/')
+      ? `${SITE_URL}${candidateImg}`
+      : (candidateImg || DEFAULT_OG_IMAGE);
 
   const priceNum = product.priceNum || (product.price ? parseInt(String(product.price).replace(/\D/g, ''), 10) : 690);
   const isOutOfStock = product.stock?.inStock === false || product.stock?.inventoryStatus === 'OUT_OF_STOCK';
@@ -217,7 +280,11 @@ export function getBlogPostSEO(article) {
   if (!article) return SEO_DATA.comunidad;
   const title = article.title || 'Diario Sutra';
   const desc = article.excerpt || SEO_DATA.comunidad.description;
-  const imgUrl = typeof article.image === 'string' ? article.image : (article.image?.src || DEFAULT_OG_IMAGE);
+  const candidateImg = typeof article.image === 'string' ? article.image : (article.image?.src || DEFAULT_OG_IMAGE);
+  const imgUrl =
+    typeof candidateImg === 'string' && candidateImg.startsWith('/')
+      ? `${SITE_URL}${candidateImg}`
+      : (candidateImg || DEFAULT_OG_IMAGE);
 
   const schema = {
     '@context': 'https://schema.org/',

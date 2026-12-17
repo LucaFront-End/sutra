@@ -15,6 +15,7 @@ import {
   startWixAdminOAuthLogin,
   verifyMetaAdminSession,
 } from '../services/trackingService';
+import SEO from '../components/SEO';
 import './MetaAdminPage.css';
 
 function hasUnbalancedScriptTags(code) {
@@ -317,6 +318,7 @@ export default function MetaAdminPage() {
 
   return (
     <div className="meta-admin-page">
+      <SEO pageKey="adminMeta" />
       <div className="meta-admin-container">
         {/* Top Bar */}
         <div className="meta-admin-topbar">

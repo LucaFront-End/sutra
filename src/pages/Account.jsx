@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getUserOrders, addCustomerReview, getAllStoredReviews, voteHelpful } from '../lib/reviewsService';
 import { useWixClient, setMemberFlag } from '../context/WixContext';
+import SEO from '../components/SEO';
 import './Account.css';
 
 export default function Account({ onNavigate, onAddToCart }) {
@@ -456,6 +457,7 @@ export default function Account({ onNavigate, onAddToCart }) {
 
   return (
     <div className="account-page">
+      <SEO pageKey="cuenta" />
       {/* Page Header / Breadcrumb */}
       <section className="account-header">
         <div className="account-container">

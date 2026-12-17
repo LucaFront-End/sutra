@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link, useLocation } from 'react-router-dom';
-import { getLandingBySlug } from '../lib/landingService';
+import { useParams, Link } from 'react-router-dom';
+import { getLandingBySlug, readPrerenderedLanding } from '../lib/landingService';
 import SEO from '../components/SEO';
 
 // Home components rendered in identical structure
@@ -20,12 +20,23 @@ import './DynamicLanding.css';
 export default function DynamicLanding({ onNavigate, onAddToCart }) {
   const { slug } = useParams();
 
-  const [landing, setLanding] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [landing, setLanding] = useState(() => {
+    const pre = readPrerenderedLanding(slug, 'ciudad');
+    return pre ? { ...pre, isTienda: false, routePrefix: 'ciudades' } : null;
+  });
+  const [loading, setLoading] = useState(() => !readPrerenderedLanding(slug, 'ciudad'));
   const [error, setError] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const pre = readPrerenderedLanding(slug, 'ciudad');
+    if (pre) {
+      setLanding({ ...pre, isTienda: false, routePrefix: 'ciudades' });
+      setError(false);
+      setLoading(false);
+      return;
+    }
+
     let isMounted = true;
 
     async function loadLanding() {

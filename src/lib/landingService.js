@@ -6,6 +6,63 @@ import fallbackTiendas from '../data/tiendasFallback.json';
 const landingCache = new Map();
 
 /**
+ * Lee datos pre-renderizados incrustados en el HTML estático (#sutra-prerender-data)
+ * para hidratar instantáneamente sin parpadeo ni espera de red.
+ */
+export function readPrerenderedLanding(expectedSlug, expectedKind = 'any') {
+  if (typeof document === 'undefined' || !expectedSlug) return null;
+  try {
+    const el = document.getElementById('sutra-prerender-data');
+    if (!el || !el.textContent) return null;
+    const parsed = JSON.parse(el.textContent);
+    if (!parsed || !parsed.landing) return null;
+    if (expectedKind !== 'any' && parsed.kind && parsed.kind !== expectedKind) {
+      return null;
+    }
+    const target = sanitizeSlugInput(expectedSlug).toLowerCase();
+    const candidate = sanitizeSlugInput(parsed.slug || parsed.landing.slug).toLowerCase();
+    if (!target || target !== candidate) return null;
+    const cacheKey = `${expectedKind}:${target}`;
+    landingCache.set(cacheKey, parsed.landing);
+    return parsed.landing;
+  } catch {
+    return null;
+  }
+}
+
+export function readPrerenderedProduct(expectedSlug) {
+  if (typeof document === 'undefined' || !expectedSlug) return null;
+  try {
+    const el = document.getElementById('sutra-prerender-data');
+    if (!el || !el.textContent) return null;
+    const parsed = JSON.parse(el.textContent);
+    if (!parsed || parsed.kind !== 'product' || !parsed.product) return null;
+    const norm = (v) => {
+      try {
+        return decodeURIComponent(String(v || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      } catch {
+        return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      }
+    };
+    const target = norm(expectedSlug);
+    if (!target) return null;
+    const prod = parsed.product;
+    if (
+      norm(parsed.slug) === target ||
+      norm(prod.slug) === target ||
+      norm(prod.wixSlug) === target ||
+      norm(prod.id) === target ||
+      norm(prod._wixId) === target
+    ) {
+      return prod;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Extrae el slug limpio en caso de que el usuario pegue una URL completa
  * (ej. https://www.sutramexico.com/ciudades/vela-en-polvo-para-velas-zapopan)
  */

@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getProductDiscount } from '../lib/wixProducts';
 import { storeCategories, allProducts } from '../data/shopData';
 import { useWixProducts } from '../hooks/useWixProducts';
-import { getTiendaBySlug } from '../lib/landingService';
+import { getTiendaBySlug, readPrerenderedLanding } from '../lib/landingService';
 import SEO from '../components/SEO';
 import './Shop.css';
 import './DynamicTienda.css';
@@ -12,8 +12,8 @@ export default function DynamicTienda({ onNavigate, onAddToCart }) {
   const { slug } = useParams();
   const navigate = useNavigate();
 
-  const [landing, setLanding] = useState(null);
-  const [loadingLanding, setLoadingLanding] = useState(true);
+  const [landing, setLanding] = useState(() => readPrerenderedLanding(slug, 'tienda'));
+  const [loadingLanding, setLoadingLanding] = useState(() => !readPrerenderedLanding(slug, 'tienda'));
   const [landingError, setLandingError] = useState(false);
 
   const [filter, setFilter] = useState('all');
@@ -24,6 +24,13 @@ export default function DynamicTienda({ onNavigate, onAddToCart }) {
   // Load dynamic tienda data from Supabase/CSV
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const pre = readPrerenderedLanding(slug, 'tienda');
+    if (pre) {
+      setLanding(pre);
+      setLandingError(false);
+      setLoadingLanding(false);
+      return;
+    }
     let isMounted = true;
 
     async function fetchTienda() {

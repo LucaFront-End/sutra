@@ -118,7 +118,7 @@ export default function Zonas({ onNavigate }) {
       <SEO
         title={hubType === 'tiendas' ? 'Tiendas Oficiales de Velas de Arena en México | Sutra' : 'Zonas y Cobertura de Velas de Arena en México | Sutra'}
         description={hubType === 'tiendas' ? 'Encuentra las tiendas oficiales y puntos de distribución de velas de arena Sutra en México. Aromas botánicos, cera vegetal y recipientes artesanales.' : 'Explora todos los santuarios, ciudades y zonas de cobertura de Sutra en México. Velas de arena artesanales, esencias botánicas y cajas de ritual con envío a todo el país.'}
-        canonical="https://sutramexico.com/zonas"
+        canonical="https://www.sutramexico.com/zonas"
       />
 
       {/* Hero Header */}

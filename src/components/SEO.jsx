@@ -14,13 +14,35 @@ function updateMetaTag(attribute, attributeValue, content) {
 
 function updateCanonical(url) {
   if (!url) return;
-  let link = document.querySelector('link[rel="canonical"]');
+  const links = document.querySelectorAll('link[rel="canonical"]');
+  if (links.length > 1) {
+    links.forEach((el, idx) => {
+      if (idx > 0) el.remove();
+    });
+  }
+  let link = links[0] || null;
   if (!link) {
     link = document.createElement('link');
     link.setAttribute('rel', 'canonical');
     document.head.appendChild(link);
   }
   link.setAttribute('href', url);
+}
+
+function normalizeCanonicalUrl(rawUrl) {
+  const fallback = `${SITE_URL}/`;
+  if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+  const trimmed = rawUrl.trim();
+  if (trimmed.startsWith('/')) {
+    return trimmed === '/' ? `${SITE_URL}/` : `${SITE_URL}${trimmed.replace(/\/+$/, '')}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const cleanPath = parsed.pathname === '/' ? '/' : parsed.pathname.replace(/\/+$/, '');
+    return `${SITE_URL}${cleanPath}`;
+  } catch {
+    return fallback;
+  }
 }
 
 function updateJsonLd(schema) {
@@ -46,6 +68,7 @@ export default function SEO({
   canonical: propCanonical,
   image: propImage,
   type: propType,
+  robots: propRobots,
   productMeta = null,
   schema: propSchema,
 }) {
@@ -53,9 +76,14 @@ export default function SEO({
 
   const finalTitle = propTitle || base.title || `${SITE_NAME} | Velas en Polvo y Rituales de Bienestar`;
   const finalDesc = propDesc || base.description || 'Descubre Sutra México: velas en polvo, velas de arena, aromas y rituales únicos.';
-  const finalCanonical = propCanonical || base.canonical || SITE_URL;
-  const finalImage = propImage || DEFAULT_OG_IMAGE;
+  const finalCanonical = normalizeCanonicalUrl(propCanonical || base.canonical || `${SITE_URL}/`);
+  const rawImage = propImage || base.image || DEFAULT_OG_IMAGE;
+  const finalImage =
+    typeof rawImage === 'string' && rawImage.startsWith('/')
+      ? `${SITE_URL}${rawImage}`
+      : rawImage || DEFAULT_OG_IMAGE;
   const finalType = propType || base.type || 'website';
+  const finalRobots = propRobots || base.robots || 'index, follow';
 
   // Default Organization & WebSite schema if none provided
   const finalSchema = propSchema || {
@@ -81,6 +109,7 @@ export default function SEO({
 
     // 2. Standard Meta
     updateMetaTag('name', 'description', finalDesc);
+    updateMetaTag('name', 'robots', finalRobots);
     updateCanonical(finalCanonical);
 
     // 3. OpenGraph
@@ -89,6 +118,7 @@ export default function SEO({
     updateMetaTag('property', 'og:url', finalCanonical);
     updateMetaTag('property', 'og:type', finalType);
     updateMetaTag('property', 'og:site_name', SITE_NAME);
+    updateMetaTag('property', 'og:locale', 'es_MX');
     updateMetaTag('property', 'og:image', finalImage);
 
     // 4. Twitter Cards
@@ -111,7 +141,7 @@ export default function SEO({
 
     // 6. JSON-LD
     updateJsonLd(finalSchema);
-  }, [finalTitle, finalDesc, finalCanonical, finalImage, finalType, productMeta, finalSchema]);
+  }, [finalTitle, finalDesc, finalCanonical, finalImage, finalType, finalRobots, productMeta, finalSchema]);
 
   return null;
 }
